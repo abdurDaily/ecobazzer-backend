@@ -1,11 +1,12 @@
 <?php
 
 
-use App\Http\Controllers\Auth\CustomerController;
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\FrontendController;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth\CustomerController;
+use App\Http\Controllers\SslCommerzPaymentController;
 
 
 
@@ -32,8 +33,17 @@ Route::get('/sign-out', [CustomerController::class, 'logout'])->name('customer.l
 Route::get('/google/login',[CustomerController::class,'googleLogin'])->name('google.login');
 
 Route::get('/google/redirect-url', [CustomerController::class,'googleCallback'])->name('google.callback');
-
 Route::get('/my-account', [CustomerController::class, 'viewDashboard'])->middleware('customer')->name('customer.dashboard');
+
+
+
+Route::post('/pay', [SslCommerzPaymentController::class, 'index']);
+Route::post('/pay-via-ajax', [SslCommerzPaymentController::class, 'payViaAjax']);
+Route::post('/success', [SslCommerzPaymentController::class, 'success']);
+Route::post('/fail', [SslCommerzPaymentController::class, 'fail']);
+Route::post('/cancel', [SslCommerzPaymentController::class, 'cancel']);
+Route::post('/ipn', [SslCommerzPaymentController::class, 'ipn']);
+
 
 
 

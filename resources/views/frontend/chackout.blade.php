@@ -19,11 +19,11 @@
         <form action="" class="name row g-3">
           <div class="col-lg-4">
             <label for="inputEmail4" class="form-label">First Name</label>
-            <input type="text" class="form-control" id="inputEmail4" placeholder="Your first name">
+            <input type="text" class="form-control" id="fName" placeholder="Your first name">
           </div>
           <div class="col-lg-4">
             <label for="inputEmail4" class="form-label">Last name</label>
-            <input type="text" class="form-control" id="inputEmail4" placeholder="Your last name">
+            <input type="text" class="form-control" id="lName" placeholder="Your last name">
           </div>
           <div class="col-lg-4">
             <label for="inputEmail4" class="form-label">Company Name <span>(optional)</span></label>
@@ -33,13 +33,13 @@
         <form action="" class="addres row g-3">
           <div class="streetAddress">
             <label for="inputEmail4" class="form-label">Street Address</label>
-            <input type="text" class="form-control" id="inputEmail4" placeholder="Your street address">
+            <input type="text" class="form-control" id="address" placeholder="Your street address">
           </div>
         </form>
         <form action="" class="country row g-3">
           <div class="col-lg-4 region">
             <label for="Country" class="form-label">Country / Region</label>
-            <select name="Country" id="Country">
+            <select name="Country" id="country">
               <option value="">Select your country</option>
               <option value="">Bangladesh</option>
               <option value="">India</option>
@@ -49,7 +49,7 @@
           </div>
           <div class="col-lg-4 states">
             <label for="Country" class="form-label">States</label>
-            <select name="States" id="States">
+            <select name="States" id="state">
               <option value="">Select your state</option>
               <option value="">Dhaka</option>
               <option value="">Chittagong</option>
@@ -59,13 +59,13 @@
           </div>
           <div class="col-lg-4">
             <label for="inputEmail4" class="form-label">Zip Code</span></label>
-            <input type="text" class="form-control" id="inputEmail4" placeholder="Zip Code">
+            <input type="text" class="form-control" id="zip" placeholder="Zip Code">
           </div>
         </form>
         <form action="" class="contact row g-3">
           <div class="email">
             <label for="inputEmail4" class="form-label">Email</label>
-            <input type="text" class="form-control" id="inputEmail4" placeholder="Email Address">
+            <input type="text" class="form-control" id="email" placeholder="Email Address">
           </div>
           <div class="phone">
             <label for="inputEmail4" class="form-label">Phone</label>
@@ -91,22 +91,24 @@
         <div class="cart-total">
           <h3 class="">Cart Total</h3>
           @php
-            $totalPrice = 0
+          $totalPrice = 0
           @endphp
           @foreach ($carts as $cart)
           <div class="orderCart d-flex justify-content-between align-items-center">
             <div class="orderImg">
-              <img src="{{ title_image($cart->product->featured_img) }}" alt="Red Capsicum" class="product-img img-fluid">
-              <span class="ordertext">{{ substr($cart->product->title,0,10).'...' }}<span>x{{ $cart->qty }}</span></span>
+              <img src="{{ title_image($cart->product->featured_img) }}" alt="Red Capsicum"
+                class="product-img img-fluid">
+              <span class="ordertext">{{ substr($cart->product->title,0,10).'...' }}<span>x{{ $cart->qty
+                  }}</span></span>
             </div>
             @php
-              $price =  $cart->qty * ($cart->product->selling_price ?? $cart->product->price);
-              $totalPrice += $price;
+            $price = $cart->qty * ($cart->product->selling_price ?? $cart->product->price);
+            $totalPrice += $price;
             @endphp
             <span>{{ number_format($price) }} ৳</span>
           </div>
           @endforeach
-         
+
 
 
           <div class="subtotal">
@@ -121,27 +123,17 @@
 
           <div class=" total">
             <p>Total:</p>
-           <span class="">{{ number_format($totalPrice,2) }}৳</span>
+            <span class="">{{ number_format($totalPrice,2) }}৳</span>
           </div>
           <h3 class="paymentHeading">Payment Method</h3>
           <div class="payment ">
-            <input type="radio" name="Payment" id="Cash" checked>
-            <label for="Cash">Cash on Delivery</label>
-          </div>
-          <div class="payment">
-            <input type="radio" name="Payment" id="Paypal">
-            <label for="Paypal">Paypal</label>
-          </div>
-          <div class="payment">
-            <input type="radio" name="Payment" id="amazonPay">
-            <label for="amazonPay">Amazon Pay</label>
+            <input type="radio" name="payment" id="ssl" checked>
+            <label for="ssl">SSL Commerce</label>
           </div>
 
-          <a href="./chackout.html">
-            <button class=" text-center btn  ">
-              Place Order
-            </button>
-          </a>
+          <button id="sslczPayBtn" token="if you have any token validation" postdata=""
+            order="If you already have the transaction generated for current order" endpoint="/pay-via-ajax"> Pay Now
+          </button>
         </div>
       </div>
     </div>
@@ -153,5 +145,28 @@
 
 @push('script')
 <script src="{{ asset('frontend/js/checkout.js') }}"></script>
+<script>
+  $('#sslczPayBtn').click(function (e) {
+      var obj = {};
+      let fullName = $('#fName').val() + ' ' + $('#lName').val();
+        obj.cus_name = fullName;
+        obj.cus_phone = $('#phone').val();
+        obj.cus_email = $('#email').val();
+        obj.cus_addr1 = $('#address').val();
+        obj.amount = `{{ $totalPrice }}`;
+      $('#sslczPayBtn').prop('postdata', obj);
+    });
+</script>
+<script>
+  (function (window, document) {
+        var loader = function () {
+            var script = document.createElement("script"), tag = document.getElementsByTagName("script")[0];
+            script.src = "https://sandbox.sslcommerz.com/embed.min.js?" + Math.random().toString(36).substring(7);
+            tag.parentNode.insertBefore(script, tag);
+        };
+
+        window.addEventListener ? window.addEventListener("load", loader, false) : window.attachEvent("onload", loader);
+    })(window, document);
+</script>
 @endpush
 @endsection
